@@ -17,6 +17,7 @@ import NotFound from './pages/NotFound';
 import Unauthorized from './pages/Unauthorized';
 import ChecklistForm from './pages/CheckList';
 import Home from './pages/Home';
+import ChecklistDashboard from './pages/checklistresponses';
 
 function App() {
   const { token, user } = useAuth();
@@ -38,6 +39,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/feedback" element={<Feedback />} />
           <Route path='/questions' element={<QuestionSelector userRole={user.role}/>} />
+          <Route path='/checklistresponses' element={<ChecklistDashboard />} />
 
           {/* Role-protected routes */}
           <Route element={<ProtectedRoute allowedRoles={['admin']} userRole={user.role} />}>

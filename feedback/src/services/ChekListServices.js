@@ -30,4 +30,31 @@ export const getDayChecklist = async () => {
    }
 }
 
+export const getUserwiseChecklistController = async () => {
+   try {
+      const result = await axiosInstance.get('api/checklist/userwiseCheklist')
+      return result.data
+   } catch (error) {
+      throw new Error('no data found', error.message)
+   }
+}
+
+export const getSiteWisedetails = async (params) => {
+   try {
+      const result = await axiosInstance.get('api/checklist/getSiteWisedetails', { params })
+      return result.data
+   } catch (error) {
+      throw new Error('no data found', error.message)
+   }
+}
+
+export const getChecklistResponseDetails = async (chkId) => {
+   try {
+      const response = await axiosInstance.get(`api/checklist/getChecklistDetails?id=${chkId}`)
+      return response.data
+   } catch (error) {
+      throw new Error(`No data found for checklist: ${error.message}`)
+   }
+}
+
 

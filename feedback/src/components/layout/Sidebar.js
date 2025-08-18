@@ -10,13 +10,20 @@ export default function Sidebar({ userRole, isCollapsed, onToggle }) {
       title: 'Dashboard',
       icon: 'ri-dashboard-3-line',
       href: '/dashboard',
-      roles: ['admin', 'moderator', 'manager']
+      roles: ['admin', 'moderator', 'manager', 'area manager']
+    },
+    {
+      title: 'CheckList',
+      icon: 'ri-checkbox-multiple-fill',
+      href: '/checklistresponses',
+      roles: ['admin', 'moderator', 'manager', 'area manager'],
+      badge: ''
     },
     {
       title: 'Feedback',
-      icon: 'ri-feedback-line',
+      icon: 'ri-feedback-fill',
       href: '/feedback',
-      roles: ['admin', 'moderator', 'manager'],
+      roles: ['admin', 'moderator', 'manager', 'area manager'],
       badge: ''
     },
     {

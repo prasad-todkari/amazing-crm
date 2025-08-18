@@ -2,7 +2,9 @@ const { crmPool } = require('../libraries/database');
 const { logMessage } = require('../libraries/logger');
 
 const getAccessibleSiteIds = async (userId, role) => {
-    if (role !== 'manager') return [];
+    const allowedRoles = ['manager', 'area manager'];
+    if (!allowedRoles.includes(role)) return [];
+
     const siteRes = await crmPool.query(
         `SELECT site_id FROM user_site_access WHERE users_id = $1`,
         [userId]
@@ -246,6 +248,7 @@ const getFeedbackDetailQuery = async (userId, role) => {
         const result = await crmPool.query(`SELECT 
                     g.guestname AS user, 
                     g.guestemail AS email,
+                    g.guestphone AS phone,
                     s.site_name AS site,
                     f.satisfaction AS status,
                     f.suggestions AS comment,
@@ -261,9 +264,10 @@ const getFeedbackDetailQuery = async (userId, role) => {
                     sites s ON f.site_id = s.site_id
                 ${siteFilterSQL}
                 GROUP BY 
-                    g.guestname, g.guestemail, s.site_name, f.satisfaction, f.suggestions, f.submitted_at
+                    g.guestname, g.guestemail, g.guestphone, s.site_name, f.satisfaction, f.suggestions, f.submitted_at
                 ORDER BY 
-                    f.submitted_at DESC;`, siteIds.length ? [siteIds] : [])
+                    f.submitted_at DESC
+                LIMIT 1000;`, siteIds.length ? [siteIds] : [])
         return result
     } catch (error) {
         logMessage('error whle getting Feedack details', 'ERROR')

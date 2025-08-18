@@ -1,63 +1,89 @@
-// components/dashboard/SummaryCards.jsx
-import { MapPin, CheckCircle, Clock, Percent } from 'lucide-react'; // optional icons
+import React, { useState } from 'react';
+import { getUserwiseChecklistController } from '../../services/ChekListServices';
 
-const SummaryCards = ({ totalSites, submittedSites }) => {
-  const pendingSites = totalSites - submittedSites;
-  const submissionRate =
-    totalSites > 0 ? ((submittedSites / totalSites) * 100).toFixed(1) : 0;
+// Table Component
+const ChecklistTable = (userRole) => {
+  const [rawData, setRawData] = useState([])
 
-  const cards = [
-    {
-      title: 'Total Sites',
-      value: totalSites,
-      icon: <MapPin />,
-      iconColor: 'text-slate-600',
-      tag: 'Checklist Assigned Sites'
-    },
-    {
-      title: 'Submitted',
-      value: submittedSites,
-      icon: <CheckCircle />,
-      iconColor: 'text-green-600',
-      tag: 'No of Sites Filed Checklist'
-    },
-    {
-      title: 'Pending',
-      value: pendingSites,
-      icon: <Clock />,
-      iconColor: 'text-red-600',
-      tag: 'Waiting for checklist response'
-    },
-    {
-      title: 'Submission Rate',
-      value: `${submissionRate}%`,
-      icon: <Percent />,
-      iconColor: 'text-slate-600',
-      tag: 'Average'
-    },
-  ];
+  useState(() => {
+    if(userRole.role === 'area manager'){
+    const fetch = async () => {
+      const siteWisedata = await getUserwiseChecklistController()
+      setRawData(siteWisedata.data)
+    }
+    fetch()
+    }
+  }, [userRole])
 
+  const groupedData = rawData.reduce((acc, item) => {
+  const key = `${item.user_name}-${item.site_name}`;
+  if (!acc[key]) {
+    acc[key] = {
+      user: item.user_name,
+      site: item.site_name,
+      opening: { filled: false, time: null },
+      closing: { filled: false, time: null }
+    };
+  }
+
+  const checklist = {
+    filled: item.status === 'Filled',
+    time: item.submitted_on
+  };
+
+  if (item.checklist_type === 'Opening') {
+    acc[key].opening = checklist;
+  } else if (item.checklist_type === 'Closing') {
+    acc[key].closing = checklist;
+  }
+
+  return acc;
+}, {});
+
+const finalData = Object.values(groupedData);
+
+// Icon + Time Component
+const StatusCell = ({ data }) => {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 my-4">
-      {cards.map((card, index) => (
-        <div
-          key={index}
-          className="bg-slate-100 border rounded-xl p-6 shadow-sm hover:shadow-md transition"
-        >
-          <div className="flex justify-between items-center">
-            <div>
-              <p className="text-sm text-gray-500 font-medium">{card.title}</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">{card.value}</p>
-               
-            </div>
-            <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center hover:shadow-md transition">
-              <div className={`text-xl ${card.iconColor}`}>{card.icon}</div>
-            </div>
-          </div>
-        </div>
-      ))}
+    <div className="flex flex-col items-center">
+      <span className={`text-xl ${data.filled ? 'text-green-500' : 'text-red-500'}`}>
+        {data.filled ? '✅' : '❌'}
+      </span>
+      {data.filled && data.time && (
+        <span className="text-xs text-gray-600 mt-1">{data.time}</span>
+      )}
     </div>
   );
 };
 
-export default SummaryCards;
+  return (
+    <div className="overflow-x-auto p-4">
+      <table className="min-w-full border border-gray-300 text-sm">
+        <thead>
+          <tr className="bg-gray-100 text-left">
+            <th className="p-2 border">User</th>
+            <th className="p-2 border">Location</th>
+            <th className="p-2 border text-center">Opening</th>
+            <th className="p-2 border text-center">Closing</th>
+          </tr>
+        </thead>
+        <tbody>
+          {finalData.map((item, index) => (
+            <tr key={index} className="border-t hover:bg-gray-50">
+              <td className="p-2 border">{item.user}</td>
+              <td className="p-2 border">{item.site}</td>
+              <td className="p-2 border text-center">
+                <StatusCell data={item.opening} />
+              </td>
+              <td className="p-2 border text-center">
+                <StatusCell data={item.closing} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+export default ChecklistTable;

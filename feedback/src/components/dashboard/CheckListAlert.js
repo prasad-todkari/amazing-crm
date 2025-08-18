@@ -8,12 +8,14 @@ import {
 } from 'lucide-react';
 import { getDayChecklist } from '../../services/ChekListServices';
 
-const ChecklistAlertCard = () => {
+const ChecklistAlertCard = ( userRole ) => {
     const [checklistData, setChecklistData] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const resp = async () => {
+        
+    if (userRole.role === 'manager') {
+        const fetchData = async () => {
             try {
                 const data = await getDayChecklist();
                 setChecklistData(data.data);
@@ -23,8 +25,9 @@ const ChecklistAlertCard = () => {
                 setLoading(false);
             }
         };
-        resp();
-    }, []);
+        fetchData();
+    }
+}, [userRole]);
 
     const calculateStats = () => {
         let totalPending = 0;

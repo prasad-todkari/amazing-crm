@@ -2,7 +2,7 @@ const path = require("path");
 const fs = require("fs").promises;
 const { optimizeImage } = require('../libraries/imageOptimize')
 const uploadToDrive = require('../libraries/uploadGoogleDrive')
-const { getChecklistDataQuery, getChecklistQuestionQuery, addChecklistQuery } = require("../services/checklistQueryServices")
+const { getChecklistDataQuery, getChecklistQuestionQuery, addChecklistQuery, getUserwiseChecklistQuery, getSiteWiseChecklistDetails, getChecklistDetailsQuery } = require("../services/checklistQueryServices")
 
 const getChecklistdataController = async (req, res) => {
     try {
@@ -19,6 +19,24 @@ const getChecklistdataController = async (req, res) => {
             message: error.message
         });
     }
+}
+
+const getUserwiseChecklistController = async (req, res) => {
+  const {userId, role} = req.user.data;
+
+  try {
+    const userwiseDetails = await getUserwiseChecklistQuery(userId, role);
+    res.status(200).json({
+      success: true,
+      data: userwiseDetails
+    })
+  } catch (error) {
+    console.error('Controller Error:', error.message);
+      res.status(404).json({
+          success: false,
+          message: error.message
+      });
+  }
 }
 
 const getDayChecklistController = async (req, res) => {
@@ -106,9 +124,50 @@ const addChecklistController = async (req, res) => {
   }
 };
 
+const getSiteWiseChecklistDetailsController = async (req, res) => {
+  const { role, userId } = req.user.data;
+  const { location, to, from } = req.query
+  try {
+    const siteWiseChecklist = await getSiteWiseChecklistDetails(role, userId, location, to, from);
+    res.status(200).json({
+      success: true,
+      message: 'Data fetched successfully',
+      data: siteWiseChecklist
+    });
+  } catch (error) {
+    console.error("Error in getSiteWiseChecklistDetailsController:", error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch checklist details',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+const getChecklistDetails = async (rec, res) => {
+   const { id: chkId } = rec.query; 
+  try {
+    const checklistDetails = await getChecklistDetailsQuery(chkId)
+    res.status(200).json({
+      success: true,
+      message: 'Checklist data fetched successfully',
+      data: checklistDetails.rows,
+    });
+  } catch (error) {
+    console.error("Error while fetching checklist data", error)
+    res.status(500).json({
+      success: false,
+      message: 'Error while fetching checklist Data'
+    })
+  }
+}
+
 
 module.exports = {
     getChecklistdataController,
     getDayChecklistController,
-    addChecklistController
+    getUserwiseChecklistController,
+    addChecklistController,
+    getChecklistDetails,
+    getSiteWiseChecklistDetailsController
 }

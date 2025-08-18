@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Star } from 'lucide-react';
+import { Star, Phone } from 'lucide-react';
 import { formatDate } from '../components/common/DateFormat';
 import { getFeedbackDetails } from '../services/FeedbackServices';
 import FeedbackFilter from '../components/feedback/FeedbackFilter';
@@ -18,6 +18,7 @@ const Feedback = () => {
   useEffect(() => {
     const fetchFeedback = async () => {
       const result = await getFeedbackDetails();
+      console.log(result)
       setFeedbackData(result.data);
     };
     fetchFeedback();
@@ -75,6 +76,7 @@ const Feedback = () => {
           <thead className="bg-white border-b">
             <tr>
               <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">User Name</th>
+              <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Phone</th>
               <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Date</th>
               <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Site</th>
               <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Status</th>
@@ -102,6 +104,12 @@ const Feedback = () => {
                         <div className="font-medium text-gray-900">{fb.user}</div>
                         <div className="text-gray-500 text-xs">{fb.email}</div>
                       </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">
+                    <div className="flex items-center gap-2">
+                      <Phone className="w-4 h-4 text-gray-500" />
+                      <span title={fb.phone}>{fb.phone || 'N/A'}</span>
                     </div>
                   </td>
                   <td className="px-6 py-4">{formatDate(fb.date)}</td>

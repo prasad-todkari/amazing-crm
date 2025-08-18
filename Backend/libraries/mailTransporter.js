@@ -92,12 +92,12 @@ const sendChecklistEmail = async () => {
 
 
 // Schedule email to run every night at 11 PM
-cron.schedule('00 23 * * *', () => {
+cron.schedule('53 23 * * *', () => {
   console.log('Running daily feedback email task...');
   sendDailyFeedbackEmail();
 });
 
-cron.schedule('45 22 * * *', () => {
+cron.schedule('45 23 * * *', () => {
   console.log('Running daily Checklist email task...');
   sendChecklistEmail();
 });

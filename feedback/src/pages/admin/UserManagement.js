@@ -19,8 +19,6 @@ export default function UserMaster() {
           getAllUsers(),
           getAllSites()
         ]);
-        console.log('Fetched users:', userResponse.data);
-        console.log('Fetched sites:', siteResponse.data);
         setUsers(userResponse.data);
         setSites(siteResponse.data);
       } catch (error) {

@@ -1,7 +1,7 @@
 import Select from 'react-select';
 
 export default function UserModal({ open, formUser, setFormUser, onClose, onSave, mode = 'add', loading, sites }) {
-  const userRole = ['admin', 'manager', 'moderator', 'staff'];
+  const userRole = ['admin', 'manager', 'area manager', 'moderator', 'staff'];
 
   // Format sites for react-select
   const siteOptions = sites.map((site) => ({
