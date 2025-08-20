@@ -6,6 +6,7 @@ const { generateEmailContent } = require('./emailTemplates/negativeFeedback');
 const { fetchFeedbackData } = require('../services/dashBoardQueryServices');
 const { cityWise, siteTrend, userWise } = require('../services/checklistQueryServices');
 const { ChecklistAnalyticsEmail } = require('./emailTemplates/ChecklistAnalytics');
+const { customerResponseEmail } = require('./emailTemplates/CustomerRespond')
 
 require('dotenv').config();
 
@@ -90,6 +91,32 @@ const sendChecklistEmail = async () => {
   } 
 }
 
+const sendCustomerResponseEmail = async ({
+  userName,
+  guestEmail,
+  guestName,
+  responseMethod,
+  respondedAt,
+  referenceComment,
+  updatedStatus,
+}) => {
+  const mailOptions = {
+    from: `"Afoozo - Customer Care" <${process.env.EMAIL_ID}>`,
+    to: `feedbackreporting@afoozo.com, ${guestEmail}`,
+    subject: "Feedback Response Confirmation",
+    html: customerResponseEmail({
+      userName,
+      guestName,
+      responseMethod,
+      respondedAt,
+      referenceComment,
+      updatedStatus,
+    }),
+  };
+
+  await transporter.sendMail(mailOptions);
+}
+
 
 // Schedule email to run every night at 11 PM
 cron.schedule('53 23 * * *', () => {
@@ -102,4 +129,4 @@ cron.schedule('45 23 * * *', () => {
   sendChecklistEmail();
 });
 
-module.exports = { sendFeedbackEmail, sendEmail };
+module.exports = { sendFeedbackEmail, sendEmail, sendCustomerResponseEmail };

@@ -246,28 +246,36 @@ const getFeedbackDetailQuery = async (userId, role) => {
 
     try {
         const result = await crmPool.query(`SELECT 
-                    g.guestname AS user, 
-                    g.guestemail AS email,
-                    g.guestphone AS phone,
-                    s.site_name AS site,
-                    f.satisfaction AS status,
-                    f.suggestions AS comment,
-                    f.submitted_at AS date, 
-                    ROUND(AVG(d.rating), 2) AS rating
-                FROM 
-                    feedback_master f
-                LEFT JOIN 
-                    guest_master g ON f.guest_id = g.guestid
-                LEFT JOIN 
-                    feedback_ratings d ON f.feedback_id = d.feedback_id
-                LEFT JOIN 
-                    sites s ON f.site_id = s.site_id
-                ${siteFilterSQL}
-                GROUP BY 
-                    g.guestname, g.guestemail, g.guestphone, s.site_name, f.satisfaction, f.suggestions, f.submitted_at
-                ORDER BY 
-                    f.submitted_at DESC
-                LIMIT 1000;`, siteIds.length ? [siteIds] : [])
+            g.guestid,
+            g.guestname AS user, 
+            g.guestemail AS email,
+            g.guestphone AS phone,
+            s.site_name AS site,
+            f.feedback_id,
+            f.satisfaction AS status,
+            f.suggestions AS comment,
+            f.submitted_at AS date, 
+            ROUND(AVG(d.rating), 2) AS rating,
+            CASE 
+                WHEN fb.feedback_id IS NOT NULL THEN true 
+                ELSE false 
+            END AS responded
+        FROM 
+            feedback_master f
+        LEFT JOIN 
+            guest_master g ON f.guest_id = g.guestid
+        LEFT JOIN 
+            feedback_ratings d ON f.feedback_id = d.feedback_id
+        LEFT JOIN 
+            sites s ON f.site_id = s.site_id
+        LEFT JOIN 
+            fb_response_to_customer fb ON f.feedback_id = fb.feedback_id
+        ${siteFilterSQL}
+        GROUP BY 
+            g.guestid, g.guestname, g.guestemail, g.guestphone, s.site_name, f.feedback_id, f.satisfaction, f.suggestions, f.submitted_at, fb.feedback_id
+        ORDER BY 
+            f.submitted_at DESC
+        LIMIT 1000;`, siteIds.length ? [siteIds] : [])
         return result
     } catch (error) {
         logMessage('error whle getting Feedack details', 'ERROR')

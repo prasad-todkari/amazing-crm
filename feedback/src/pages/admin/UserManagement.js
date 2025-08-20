@@ -4,6 +4,7 @@ import UserModal from '../../components/master/UserModal';
 import { getAllUsers, addNewUser, editUser } from '../../services/masterServices';
 import { getAllSites } from '../../services/siteServices'
 import { formatDate } from '../../components/common/DateFormat';
+import LoadingSpinner from '../../components/common/LoadingSpinner';
 
 export default function UserMaster() {
   const [users, setUsers] = useState([]);
@@ -98,7 +99,7 @@ export default function UserMaster() {
           + Add User
         </button>
       </div>
-
+      {loading && <LoadingSpinner />}
       <table className="w-full text-sm shadow rounded-lg">
         <thead className="bg-gray-100">
           <tr>
@@ -107,7 +108,7 @@ export default function UserMaster() {
             <th className="px-3 py-2 text-left">Email</th>
             <th className="px-3 py-2 text-left">Status</th>
             <th className="px-3 py-2 text-left">Created</th>
-            <th className="px-3 py-2 text-left">Sites</th> {/* New column */}
+            <th className="px-3 py-2 text-left">Sites</th> 
             <th className="px-3 py-2 text-left">Actions</th>
           </tr>
         </thead>
@@ -175,7 +176,7 @@ export default function UserMaster() {
           onSave={handleSave}
           onClose={() => setModal({ open: false, mode: 'add', user: null })}
           loading={loading}
-          sites={sites} // Pass sites to modal
+          sites={sites} 
         />
       )}
 

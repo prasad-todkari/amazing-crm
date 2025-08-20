@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Star, Phone } from 'lucide-react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
+import { Star, Phone, CheckCircle2 } from 'lucide-react';
 import { formatDate } from '../components/common/DateFormat';
-import { getFeedbackDetails } from '../services/FeedbackServices';
+import { getFeedbackDetails, postFeedbackRespose } from '../services/FeedbackServices';
 import FeedbackFilter from '../components/feedback/FeedbackFilter';
 import Pagination from '../components/feedback/Pagination';
 import getInitials from '../components/common/getInitials';
 import getColorFromString from '../components/common/getColor';
+import CustomerResponseModal from '../components/feedback/customerResponseModal';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const Feedback = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -13,16 +15,28 @@ const Feedback = () => {
   const [siteFilter, setSiteFilter] = useState({ value: 'All', label: 'All Sites' });
   const [feedbackData, setFeedbackData] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedFeedback, setSelectedFeedback] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [loading, setLoading] = useState(false);
   const itemsPerPage = 20;
 
-  useEffect(() => {
-    const fetchFeedback = async () => {
+   const fetchFeedback = useCallback(async () => {
+    try {
+      setLoading(true);
       const result = await getFeedbackDetails();
-      console.log(result)
       setFeedbackData(result.data);
-    };
-    fetchFeedback();
+      
+    } catch (error) {
+      console.error('Error fetching feedback:', error);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchFeedback();
+  }, [fetchFeedback]);
 
   const uniqueSites = Array.from(new Set(feedbackData.map(fb => fb.site)))
     .map(site => ({ value: site, label: site }));
@@ -52,6 +66,33 @@ const Feedback = () => {
       ? 'bg-green-100 text-green-800'
       : 'bg-rose-100 text-rose-800';
 
+  const handleOpenModal = (feedback) => {
+    setSelectedFeedback(feedback);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedFeedback(null);
+  };
+
+  const handleSubmitResponse = async (responseData) => {
+     if (submitting) return;
+    try {
+      setSubmitting(true);
+      console.log('Submitting response to backend:', responseData);
+      await postFeedbackRespose(responseData);
+
+      await fetchFeedback();
+
+      handleCloseModal();
+    } catch (error) {
+      console.error('Error submitting response:', error);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="p-3">
       <h1 className="text-2xl font-semibold mb-4">Feedback Management</h1>
@@ -71,6 +112,9 @@ const Feedback = () => {
       />
 
       {/* Table */}
+      {loading ? 
+      <LoadingSpinner />
+    :
       <div className="bg-white border-gray-500 rounded-lg shadow-md overflow-x-auto">
         <table className="w-full min-w-[768px] text-sm relative">
           <thead className="bg-white border-b">
@@ -82,6 +126,7 @@ const Feedback = () => {
               <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Status</th>
               <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Rating</th>
               <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Feedback</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -143,12 +188,30 @@ const Feedback = () => {
                       {fb.comment}
                     </div>
                   </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    {fb.responded ? (
+                      <div className="flex items-center gap-2 text-green-600">
+                        <CheckCircle2 className="w-5 h-5" />
+                        <span>Responded</span>
+                      </div>
+                    ) : fb.status === 'not_satisfied' ? (
+                      <button
+                        onClick={() => handleOpenModal(fb)}
+                        className="text-indigo-600 hover:text-indigo-900"
+                      >
+                        Respond
+                      </button>
+                    ) : (
+                      <span className="text-gray-400">-</span>
+                    )}
+                  </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
       </div>
+      }
 
       {/* Pagination Controls */}
       <Pagination
@@ -156,6 +219,14 @@ const Feedback = () => {
         totalItems={filteredFeedback.length}
         itemsPerPage={itemsPerPage}
         onPageChange={setCurrentPage}
+      />
+
+      <CustomerResponseModal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          feedback={selectedFeedback}
+          onSubmit={handleSubmitResponse}
+          loading={submitting} 
       />
     </div>
   );

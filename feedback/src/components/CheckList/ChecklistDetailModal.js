@@ -6,6 +6,7 @@ const ChecklistDetailsModal = ({ checklist, onClose, onImageClick }) => {
   const [loading, setLoading] = useState(false);
   const [details, setDetails] = useState(null);
   const [error, setError] = useState(null);
+  console.log(checklist)
 
   const getGoogleDriveImageUrl = (url) => {
     let fileId = null;

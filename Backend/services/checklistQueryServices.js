@@ -3,7 +3,7 @@ const { logMessage } = require('../libraries/logger');
 
 const getAccessibleSite = async (userId, role) => {
     console.log(role, userId)
-    if (role !== 'area manager') return [];
+    if (role !== 'area manager' && role !== 'manager') return [];
     const siteRes = await crmPool.query(
         `SELECT distinct(site_id) FROM user_site_access WHERE users_id = $1`,
         [userId]

@@ -1,6 +1,6 @@
 const { crmPool } = require('../libraries/database');
 const { logMessage } = require('../libraries/logger');
-const { sendFeedbackEmail } = require('../libraries/mailTransporter')
+const { sendFeedbackEmail, sendCustomerResponseEmail } = require('../libraries/mailTransporter')
 
 const getGuestQuery = async (phone) => {
     try {
@@ -171,8 +171,46 @@ const addFeedbackQuery = async (feedbackData) => {
   }
 };
 
+const postCustomerResponseQuery = async (feedbackId, guestId, comment, responseMethod, updatedStatus, user_id) => {
+  try {
+    const query = `
+      INSERT INTO public.fb_response_to_customer 
+        (feedback_id, guest_id, reference_comment, response_method, updatedstatus, updated_by) 
+      VALUES ($1, $2, $3, $4, $5, $6) 
+      RETURNING fb_response_id, respondedat;
+    `;
+    const values = [feedbackId, guestId, comment, responseMethod, updatedStatus, user_id];
+
+    const result = await crmPool.query(query, values);
+    const user = await crmPool.query(
+        `SELECT name FROM users WHERE users_id = $1`,
+        [user_id]
+      );
+      const guest = await crmPool.query(
+        `SELECT guestname, guestemail FROM guest_master WHERE guestid = $1`,
+        [guestId]
+      );
+
+      await sendCustomerResponseEmail({
+        userName: user.rows[0].name,
+        guestEmail: guest.rows[0].guestemail,
+        guestName: guest.rows[0].guestname,
+        responseMethod,
+        respondedAt: result.rows[0].respondedat,
+        referenceComment: comment,
+        updatedStatus,
+      });
+
+    return result.rows[0]; 
+  } catch (error) {
+    console.error("Error inserting customer response:", error);
+    throw error;
+  }
+};
+
 
 module.exports = {
     getGuestQuery,
-    addFeedbackQuery
+    addFeedbackQuery,
+    postCustomerResponseQuery
 }

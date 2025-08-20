@@ -127,6 +127,7 @@ const addChecklistController = async (req, res) => {
 const getSiteWiseChecklistDetailsController = async (req, res) => {
   const { role, userId } = req.user.data;
   const { location, to, from } = req.query
+  console.log(req.query)
   try {
     const siteWiseChecklist = await getSiteWiseChecklistDetails(role, userId, location, to, from);
     res.status(200).json({

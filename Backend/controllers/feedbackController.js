@@ -1,6 +1,6 @@
 //const { logMessage } = require("../libraries/logger");
 
-const { getGuestQuery, addFeedbackQuery } = require("../services/feedbackQueryServices");
+const { getGuestQuery, addFeedbackQuery, postCustomerResponseQuery } = require("../services/feedbackQueryServices");
 
 const getGuestController = async (rec, res) => {
     const phone = rec.query.phone;
@@ -46,8 +46,28 @@ const addFeedbackController = async (req, res) => {
     }
 };
 
+const postCustomerResponse = async (req, res) => {
+    const user_id = req.user.data.userId
+    const {feedbackId, guestid, comment, responseMethod, updatedStatus } = req.body
+    try {
+        const response = await postCustomerResponseQuery(feedbackId, guestid, comment, responseMethod, updatedStatus, user_id )
+        res.status(200).json({
+            status: 'success',
+            message: 'Feedback Response saved Successfully',
+            data: response.rows
+        })
+        
+    } catch (error) {
+        console.error(`Error while posting customer feedback response in database`, error.message)
+        res.status(500).json({
+            status: 'error',
+            message: 'Error while posting customer feedback response'
+        })
+    }
+}
 
 module.exports = {
     getGuestController,
-    addFeedbackController
+    addFeedbackController,
+    postCustomerResponse
 }

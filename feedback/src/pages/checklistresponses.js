@@ -3,6 +3,7 @@ import Select from "react-select";
 import ChecklistDetailsModal from "../components/CheckList/ChecklistDetailModal";
 import ChecklistImageModal from "../components/CheckList/ChecklistImageModal";
 import { getSiteWisedetails } from "../services/ChekListServices";
+import LoadingSpinner from "../components/common/LoadingSpinner";
 
 // Helper to get badge colors based on status
 const statusColors = {
@@ -17,6 +18,7 @@ const ChecklistDashboard = () => {
   const [selectedDate, setSelectedDate] = useState(""); // single date instead of range
   const [selectedImage, setSelectedImage] = useState(null);
   const [selectedChecklist, setSelectedChecklist] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const openModal = (imgUrl) => setSelectedImage(imgUrl);
   const closeModal = () => setSelectedImage(null);
@@ -46,6 +48,7 @@ const ChecklistDashboard = () => {
 
   // API call function
   const fetchData = async (params, buildOptions = false) => {
+    setLoading(true);
     try {
       const response = await getSiteWisedetails(params);
       const rawData = response.data;
@@ -95,6 +98,8 @@ const ChecklistDashboard = () => {
       }
     } catch (error) {
       console.error("Error fetching site details:", error);
+    } finally {
+      setLoading(false);
     }
   };
   console.log(locationsData);
@@ -163,7 +168,7 @@ const ChecklistDashboard = () => {
             Search
           </button>
         </div>
-
+        {loading && <LoadingSpinner />}
         {/* Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           {locationsData.length > 0 ? (

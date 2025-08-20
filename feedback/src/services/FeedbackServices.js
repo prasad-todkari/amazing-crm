@@ -67,3 +67,13 @@ export const getFeedbackDetails = async () => {
     throw error
   }
 }
+
+export const postFeedbackRespose = async (responseData) => {
+  try {
+    const result = await axiosInstance.post(`/api/feedback/postCustomerResponse`, responseData)
+    console.log(result)
+    return result.data
+  } catch (error) {
+    throw new Error('Error while posting customer resposnse', error)
+  }
+}
