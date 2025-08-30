@@ -14,7 +14,6 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.3",
-    "react-scripts": "5.0.1",
     "react-secure-storage": "^1.3.2",
     "react-select": "^5.10.2",
     "recharts": "^3.1.0",
@@ -23,7 +22,8 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
+    "dev": "vite",
+    "build": "cross-env NODE_ENV=production vite build",
     "build:pwa": "cross-env HTTPS=true GENERATE_SOURCEMAP=false react-scripts build && workbox generateSW",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
@@ -47,9 +47,12 @@
     ]
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.21",
     "cross-env": "^6.0.3",
     "postcss": "^8.5.6",
-    "tailwindcss": "^3.4.17"
+    "tailwindcss": "^3.4.17",
+    "vite": "^6.3.5",
+    "vite-plugin-pwa": "^1.0.3"
   }
 }

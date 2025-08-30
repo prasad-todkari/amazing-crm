@@ -6,7 +6,7 @@ const app = express();
 
 // CORS configuration
 app.use(cors({
-    origin: ['http://localhost:3000', 'https://crm.afoozo.com', 'https://crm.afoozo.com:3000'],
+    origin: ['http://localhost:5173', 'http://localhost:3000', 'https://crm.afoozo.com', 'https://crm.afoozo.com:3000'],
     credentials: true,
     optionsSuccessStatus: 200,
     allowedHeaders: ['Origin', 'Content-Type', 'X-Requested-With', 'Accept', 'Authorization'],

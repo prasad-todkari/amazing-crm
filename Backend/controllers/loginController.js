@@ -4,6 +4,7 @@ const loginController = async (req, res) => {
     const username = req.body.username;
     const password = req.body.password;
     const data = { username, password };
+    console.log(username)
 
     try {
         const result = await loginQuery(data);

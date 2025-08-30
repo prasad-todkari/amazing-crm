@@ -3,20 +3,16 @@ import { useAuth } from './hooks/useAuth';
 
 import Login from './pages/Login';
 import AdminLayout from './components/layout/Layout';
-import Dashboard from './pages/Home';
+import Home from './pages/Home';
 import Feedback from './pages/Feedback';
 import SiteMaster from './pages/admin/SiteMaster';
 import UserMaster from './pages/admin/UserManagement';
 import CustomerFeedback from './pages/feedbackform';
 import ProtectedRoute from './hooks/Protected';
-
 import QuestionSelector from './pages/manager/SiteQuestions';
-
-// Restricted Pages
 import NotFound from './pages/NotFound'; 
 import Unauthorized from './pages/Unauthorized';
 import ChecklistForm from './pages/CheckList';
-import Home from './pages/Home';
 import ChecklistDashboard from './pages/checklistresponses';
 
 function App() {
@@ -25,10 +21,10 @@ function App() {
 
   return (
     <Routes>
-      {/* Public route */}
+      {/* Public routes */}
       <Route path="/form" element={<CustomerFeedback />} />
       <Route path="/unauthorized" element={<Unauthorized />} />
-      <Route path='/checklist' element={<ChecklistForm />} />
+      <Route path="/checklist" element={<ChecklistForm />} />
 
       {/* Authenticated routes */}
       {isAuthenticated ? (
@@ -36,10 +32,10 @@ function App() {
           <Route path="/" element={<Home userRole={user.role} />} />
 
           {/* Routes accessible to all authenticated users */}
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard" element={<Home />} />
           <Route path="/feedback" element={<Feedback />} />
-          <Route path='/questions' element={<QuestionSelector userRole={user.role}/>} />
-          <Route path='/checklistresponses' element={<ChecklistDashboard />} />
+          <Route path="/questions" element={<QuestionSelector userRole={user.role} />} />
+          <Route path="/checklistresponses" element={<ChecklistDashboard />} />
 
           {/* Role-protected routes */}
           <Route element={<ProtectedRoute allowedRoles={['admin']} userRole={user.role} />}>
@@ -51,12 +47,13 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       ) : (
-        <Route path="*" element={<Login />} />
+        <>
+          <Route path="/" element={<Login />} />
+          <Route path="*" element={<NotFound />} />
+        </>
       )}
     </Routes>
   );
 }
 
 export default App;
-
-

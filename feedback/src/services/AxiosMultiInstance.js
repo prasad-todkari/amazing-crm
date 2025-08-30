@@ -2,7 +2,7 @@ import axios from 'axios';
 import AxiosMultiHeaders from './AxiosMultiHeaders'
 
 const AxiosMultiInstance = axios.create({
-  baseURL: process.env.REACT_APP_API_BASE_URL || 'http://localhost:3030',
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3030',
   
 });
 

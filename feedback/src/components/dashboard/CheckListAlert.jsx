@@ -70,16 +70,15 @@ const ChecklistAlertCard = ( userRole ) => {
     const urgencyLevel = getUrgencyLevel(stats.totalPending, stats.totalChecklistCount);
 
 
-    const handleSiteClick = (siteId, formId) => {
+    const handleSiteClick = (siteId, formId, type) => {
 
         const site = checklistData.find(s => s.siteId === siteId);
         if (!site) return;
 
-        //     const checklistId = site[`${checklistType}Checklist`]?.checklistId;
-        //     if (!checklistId) {
-        //         console.warn('Checklist ID not found');
-        //     return;
-        //   }
+        if (type === 'closing' && new Date().getHours() < 17) {
+            alert("⏰ You are not allowed to file the Closing Checklist before 5 PM.");
+            return;
+        }
 
         const params = new URLSearchParams({
             siteId,
@@ -224,7 +223,7 @@ const ChecklistAlertCard = ( userRole ) => {
                                                 <button
                                                     onClick={(e) => {
                                                         e.stopPropagation();
-                                                        handleSiteClick(site.siteId, site.openingChecklist.id);
+                                                        handleSiteClick(site.siteId, site.openingChecklist.id, 'opening');
                                                     }}
                                                     className={`
                                                         flex-1 px-2 py-1 rounded text-xs font-medium
@@ -237,11 +236,11 @@ const ChecklistAlertCard = ( userRole ) => {
                                                     Opening {site.openingChecklist.completed ? '✓' : '✗'}
                                                 </button>
                                             )}
-                                            {site.openingChecklist && (
+                                            {site.closingChecklist && (
                                                 <button
                                                     onClick={(e) => {
                                                         e.stopPropagation();
-                                                        handleSiteClick(site.siteId, site.closingChecklist.id);
+                                                        handleSiteClick(site.siteId, site.closingChecklist.id, 'closing');
                                                     }}
                                                     className={`
                                                             flex-1 px-2 py-1 rounded text-xs font-medium
@@ -249,7 +248,7 @@ const ChecklistAlertCard = ( userRole ) => {
                                                             ? 'bg-green-100 text-green-700'
                                                             : 'bg-red-100 text-red-700 hover:bg-red-200'
                                                         }
-                        `}
+                                                    `}
                                                 >
                                                     Closing {site.closingChecklist.completed ? '✓' : '✗'}
                                                 </button>

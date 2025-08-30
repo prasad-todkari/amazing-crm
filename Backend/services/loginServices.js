@@ -8,13 +8,13 @@ const { logMessage } = require('../libraries/logger');
 
 const loginQuery = async (data) => {
     const { username, password } = data;
-
+    console.log(data)
     try {
         const log = await crmPool.query(
             "SELECT users_id, name, role, password_hash FROM users WHERE email = $1 AND password_hash IS NOT NULL",
             [username]
         );
-
+        console.log('userfound')
         if (log.rowCount === 0) {
             logMessage(`Login failed: No such user ${username}`, 'ERROR');
             throw new Error('Invalid User');
